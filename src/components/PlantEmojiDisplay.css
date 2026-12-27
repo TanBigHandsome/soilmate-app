@@ -1,0 +1,255 @@
+.pet.pet-oled-card {
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  margin-bottom: 16px;
+}
+
+.plant-oled-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000000;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.plant-oled-stage:focus-visible {
+  box-shadow: 0 0 0 3px #4caf50;
+}
+
+.plant-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000000;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: opacity;
+}
+
+.plant-video.is-prev {
+  opacity: 1;
+  z-index: 1;
+}
+
+.plant-video.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.plant-debug-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 22, 19, 0.65);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.plant-debug-toggle:hover,
+.plant-debug-toggle.active {
+  background: rgba(46, 125, 50, 0.85);
+  border-color: rgba(165, 214, 167, 0.7);
+  color: #ffffff;
+}
+
+.plant-debug-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #0b0f0c;
+  color: #e6f2e8;
+  text-align: left;
+  border: 1px solid #1f3324;
+  font-size: 12px;
+}
+
+.plant-debug-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.plant-debug-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #a5d6a7;
+}
+
+.plant-debug-kbd {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #17241a;
+  border: 1px solid #2a4530;
+  color: #9ec5a5;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.plant-debug-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cde3d1;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.plant-debug-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.plant-debug-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.plant-debug-stat {
+  background: #121a14;
+  border: 1px solid #1e2f22;
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plant-debug-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #82a389;
+}
+
+.plant-debug-value {
+  font-size: 12px;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.plant-debug-sub {
+  font-size: 11px;
+  color: #95b59b;
+}
+
+.plant-debug-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.plant-debug-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #2b4732;
+  background: #162419;
+  color: #e6f2e8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.plant-debug-btn:hover {
+  background: #213826;
+  border-color: #4caf50;
+}
+
+.plant-debug-btn.warn {
+  border-color: #6e451e;
+  background: #2b1b0c;
+  color: #ffcc80;
+}
+
+.plant-debug-btn.warn:hover {
+  background: #3d2610;
+  border-color: #ffb74d;
+}
+
+.plant-debug-btn.accent {
+  border-color: #274a66;
+  background: #102230;
+  color: #b3e5fc;
+}
+
+.plant-debug-btn.accent:hover {
+  background: #173247;
+  border-color: #64b5f6;
+}
+
+.plant-debug-btn.live {
+  border-color: #4caf50;
+  background: #1b4321;
+  color: #c8e6c9;
+}
+
+.plant-debug-config {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #1e2f22;
+}
+
+.plant-debug-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #95b59b;
+}
+
+.plant-debug-field input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #2a4530;
+  background: #121a14;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+@media (max-width: 420px) {
+  .pet.pet-oled-card {
+    padding: 10px;
+  }
+
+  .plant-debug-metrics {
+    grid-template-columns: 1fr;
+  }
+}
