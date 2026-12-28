@@ -9,12 +9,94 @@ function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function SlotPreviewVideo({ src, scrollRoot }) {
+  const videoRef = useRef(null);
+  const visibleRef = useRef(true);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return undefined;
+
+    el.muted = true;
+    el.defaultMuted = true;
+    el.loop = true;
+    el.playsInline = true;
+
+    const tryPlay = () => {
+      if (!visibleRef.current) return;
+      el.muted = true;
+      const p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
+      }
+    };
+
+    if (typeof window !== "undefined" && "IntersectionObserver" in window) {
+      const observer = new window.IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          const isVisible = Boolean(entry && entry.isIntersecting);
+          visibleRef.current = isVisible;
+          if (isVisible) {
+            tryPlay();
+          } else if (!el.paused) {
+            el.pause();
+          }
+        },
+        { root: scrollRoot || null, threshold: 0.05 }
+      );
+      observer.observe(el);
+      tryPlay();
+      return () => {
+        observer.disconnect();
+        if (!el.paused) el.pause();
+      };
+    }
+
+    tryPlay();
+    return () => {
+      if (!el.paused) el.pause();
+    };
+  }, [src, scrollRoot]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      className="emoji-slot-media"
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      onLoadedData={(e) => {
+        const el = e.currentTarget;
+        el.muted = true;
+        if (visibleRef.current && el.paused) {
+          const p = el.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      }}
+      onCanPlay={(e) => {
+        const el = e.currentTarget;
+        el.muted = true;
+        if (visibleRef.current && el.paused) {
+          const p = el.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      }}
+    />
+  );
+}
+
 export default function PlantEmojiEditorModal({
   open,
   onClose,
   customEmojis,
 }) {
   const fileInputRefs = useRef({});
+  const [gridEl, setGridEl] = useState(null);
   const [slotErrors, setSlotErrors] = useState(() => ({}));
   const [statusNote, setStatusNote] = useState("");
 
@@ -122,7 +204,7 @@ export default function PlantEmojiEditorModal({
           </div>
         )}
 
-        <div className="emoji-slot-grid">
+        <div className="emoji-slot-grid" ref={setGridEl}>
           {VIDEO_KEYS.map((slotKey) => {
             const slot = mediaMap[slotKey];
             const isBusy = busySlot === slotKey || busySlot === "__all__";
@@ -158,16 +240,7 @@ export default function PlantEmojiEditorModal({
                       className="emoji-slot-media"
                     />
                   ) : (
-                    <video
-                      key={slot.src}
-                      src={slot.src}
-                      className="emoji-slot-media"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      disablePictureInPicture
-                    />
+                    <SlotPreviewVideo key={slot.src} src={slot.src} scrollRoot={gridEl} />
                   )}
                   <span className={`emoji-slot-badge${slot.isCustom ? " custom" : ""}`}>
                     {slot.isCustom ? `Custom ${slot.mediaType.toUpperCase()}` : "Default"}
