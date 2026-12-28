@@ -1,12 +1,33 @@
 {
   "rules": {
     "pots": {
-      ".read": true,
-      ".write": true
+      "$potId": {
+        ".read": "auth != null && data.child('ownerUid').val() === auth.uid",
+        "ownerUid": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid && data.parent().child('pairPin').exists() && newData.parent().child('claimPin').val() === data.parent().child('pairPin').val()) || (data.val() === auth.uid && !newData.exists()))"
+        },
+        "claimPin": {
+          ".write": "auth != null && (!data.parent().child('ownerUid').exists() || data.parent().child('ownerUid').val() === auth.uid)",
+          ".validate": "!newData.exists() || (data.parent().child('pairPin').exists() && newData.val() === data.parent().child('pairPin').val())"
+        },
+        "pairPin": {
+          ".write": "!data.exists() || newData.val() === data.val() || !data.parent().child('ownerUid').exists()"
+        },
+        "moisture": { ".write": true },
+        "temperature": { ".write": true },
+        "humidity": { ".write": true },
+        "light": { ".write": true },
+        "weight": { ".write": true },
+        "battery": { ".write": true },
+        "lastUpdated": { ".write": true },
+        "dateTime": { ".write": true }
+      }
     },
     "history": {
-      ".read": true,
-      ".write": true
+      "$potId": {
+        ".read": "auth != null && root.child('pots').child($potId).child('ownerUid').val() === auth.uid",
+        ".write": true
+      }
     },
     "users": {
       "$uid": {

@@ -40,7 +40,10 @@ export async function processAll({ db, messaging, now = Date.now(), log = consol
       if (!plant || typeof plant !== "object") continue;
       summary.plants += 1;
 
-      const alerts = collectAlerts(plant, pots[plant.potId], now);
+      const pot = pots[plant.potId];
+      // Only evaluate readings for pots currently owned by this user
+      const ownedReading = pot && pot.ownerUid === uid ? pot : null;
+      const alerts = collectAlerts(plant, ownedReading, now);
       const previous = alertState[plantId] || {};
       const nextState = {};
       const toSend = [];

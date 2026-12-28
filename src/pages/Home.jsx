@@ -5,6 +5,7 @@ import {
   OFFLINE_UI_SEC,
   evaluateReading,
   fertilizerStatus,
+  formatPotLabel,
   getMood,
 } from "../lib/careRules";
 import { formatAge, formatDateTime } from "../lib/format";
@@ -15,22 +16,81 @@ function SensorCard({ icon, label, value, unit, warn }) {
       <div className="card-icon">{icon}</div>
       <div className="card-label">{label}</div>
       <div className="card-value">
-        {value}
+        {value ?? "--"}
         <span className="card-unit">{unit}</span>
       </div>
     </div>
   );
 }
 
-export default function Home({ potId, plant }) {
-  const data = useSensorData(potId);
+function WeightCard({ grams }) {
+  const formattedG = Number(grams).toFixed(1);
+  const formattedKg = (Number(grams) / 1000).toFixed(3);
+  return (
+    <div className="card card-wide">
+      <div className="card-meta">
+        <div className="card-icon">⚖️</div>
+        <div>
+          <div className="card-label">Pot Weight</div>
+          <div className="card-sub">{formattedKg} kg</div>
+        </div>
+      </div>
+      <div className="card-value">
+        {formattedG}
+        <span className="card-unit">g</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Home({ user, potId, plant, loadingAccountData, goAccount, goPlants }) {
+  const { data, loading, error } = useSensorData(user ? potId : null);
   const now = useNow(5000);
 
-  if (data === undefined) return <p className="status-msg">Loading...</p>;
+  if (user === undefined || loadingAccountData) return <p className="status-msg">Loading...</p>;
+  if (!user) {
+    return (
+      <div className="panel">
+        <h2>Welcome to Soilmate</h2>
+        <p className="hint">Sign in to pair your smart pots and view live sensor data privately.</p>
+        <button className="btn primary" onClick={goAccount}>
+          Sign in / Create account
+        </button>
+      </div>
+    );
+  }
+  if (!potId) {
+    return (
+      <div className="panel">
+        <h2>No pots paired yet</h2>
+        <p className="hint">
+          Pair your pot using the <b>Pot ID</b> and <b>6-digit PIN</b> shown on its screen to start monitoring your
+          plant.
+        </p>
+        <button className="btn primary" onClick={goPlants}>
+          Pair a pot
+        </button>
+      </div>
+    );
+  }
+  if (loading || data === undefined) return <p className="status-msg">Loading...</p>;
+  if (error) {
+    return (
+      <div className="panel">
+        <p className="error-msg">
+          Could not access {formatPotLabel(potId)}: {error}. If this pot was unclaimed or paired by another account,
+          pair it again in the Plants tab.
+        </p>
+        <button className="btn" onClick={goPlants}>
+          Manage pots
+        </button>
+      </div>
+    );
+  }
   if (data === null) {
     return (
       <p className="status-msg">
-        No data from {potId.replace("pot", "Pot ")} yet. Once the sensor uploads a reading, it will appear here.
+        No data from {formatPotLabel(potId)} yet. Once the pot uploads a reading over Wi-Fi, it will appear here.
       </p>
     );
   }
@@ -47,7 +107,10 @@ export default function Home({ potId, plant }) {
 
   return (
     <>
-      {plant && <h2 className="plant-title">{plant.name}</h2>}
+      <h2 className="plant-title">
+        {plant ? plant.name : formatPotLabel(potId)}
+        {plant && <span className="pot-badge">{formatPotLabel(potId)}</span>}
+      </h2>
 
       <section className="pet">
         <div className="pet-emoji">{mood.emoji}</div>
@@ -63,7 +126,9 @@ export default function Home({ potId, plant }) {
           ))}
           {fert.enabled && fert.due && <span className="chip chip-warn">🧴 Fertilizer due</span>}
           {fert.enabled && !fert.due && typeof fert.daysLeft === "number" && (
-            <span className="chip">🧴 Fertilizer in {fert.daysLeft} day{fert.daysLeft === 1 ? "" : "s"}</span>
+            <span className="chip">
+              🧴 Fertilizer in {fert.daysLeft} day{fert.daysLeft === 1 ? "" : "s"}
+            </span>
           )}
         </section>
       )}
@@ -73,6 +138,7 @@ export default function Home({ potId, plant }) {
         <SensorCard icon="🌡️" label="Temperature" value={data.temperature} unit="°C" warn={flagged.has("temperature")} />
         <SensorCard icon="☁️" label="Humidity" value={data.humidity} unit="%" warn={flagged.has("humidity")} />
         <SensorCard icon="☀️" label="Light" value={data.light} unit="lux" warn={flagged.has("light")} />
+        {typeof data.weight === "number" && Number.isFinite(data.weight) && <WeightCard grams={data.weight} />}
       </section>
 
       {hasTime ? (

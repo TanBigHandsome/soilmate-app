@@ -10,14 +10,14 @@ import {
   ReferenceArea,
 } from "recharts";
 import { useHistory } from "../hooks/useHistory";
-import { METRIC_KEYS, METRICS } from "../lib/careRules";
+import { METRIC_KEYS, METRICS, WEIGHT_METRIC, formatPotLabel } from "../lib/careRules";
 import { RANGES, downsample } from "../lib/history";
 import { formatDateTime, formatTick } from "../lib/format";
 
-const COLORS = { moisture: "#1e88e5", temperature: "#e53935", humidity: "#00897b", light: "#f9a825" };
+const COLORS = { moisture: "#1e88e5", temperature: "#e53935", humidity: "#00897b", light: "#f9a825", weight: "#8e24aa" };
 
 function MetricChart({ metric, points, range, withDate }) {
-  const m = METRICS[metric];
+  const m = METRICS[metric] || WEIGHT_METRIC;
   const fixedDomain = metric === "moisture" || metric === "humidity";
   return (
     <div className="chart-card">
@@ -58,15 +58,40 @@ function MetricChart({ metric, points, range, withDate }) {
   );
 }
 
-export default function Chart({ potId, plant }) {
+export default function Chart({ user, potId, plant, loadingAccountData, goAccount, goPlants }) {
   const [rangeKey, setRangeKey] = useState("24h");
   const range = RANGES.find((r) => r.key === rangeKey) || RANGES[1];
-  const { points, loading, error } = useHistory(potId, range.seconds);
+  const { points, loading, error } = useHistory(user ? potId : null, range.seconds);
   const shown = useMemo(() => downsample(points, 300), [points]);
+  const hasWeight = useMemo(() => shown.some((p) => typeof p.weight === "number"), [shown]);
+
+  if (user === undefined || loadingAccountData) return <p className="status-msg">Loading...</p>;
+  if (!user) {
+    return (
+      <div className="panel">
+        <h2>History charts</h2>
+        <p className="hint">Sign in to view history graphs for your paired pots.</p>
+        <button className="btn primary" onClick={goAccount}>
+          Sign in / Create account
+        </button>
+      </div>
+    );
+  }
+  if (!potId) {
+    return (
+      <div className="panel">
+        <h2>No pots paired yet</h2>
+        <p className="hint">Pair your pot first to see its 6-hour, 24-hour, and 7-day sensor charts.</p>
+        <button className="btn primary" onClick={goPlants}>
+          Pair a pot
+        </button>
+      </div>
+    );
+  }
 
   return (
     <>
-      <h2 className="plant-title">{plant ? plant.name : potId.replace("pot", "Pot ")} history</h2>
+      <h2 className="plant-title">{plant ? plant.name : formatPotLabel(potId)} history</h2>
 
       <div className="segmented">
         {RANGES.map((r) => (
@@ -99,6 +124,9 @@ export default function Chart({ potId, plant }) {
             withDate={range.seconds > 24 * 3600}
           />
         ))}
+      {!loading && !error && shown.length >= 2 && hasWeight && (
+        <MetricChart metric="weight" points={shown} range={null} withDate={range.seconds > 24 * 3600} />
+      )}
       {plant && shown.length >= 2 && <p className="hint">The green band is the healthy range for {plant.name}.</p>}
     </>
   );

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import { useAuth } from "./hooks/useAuth";
 import { usePlants } from "./hooks/usePlants";
+import { useMyPots } from "./hooks/useMyPots";
 import { resolveView } from "./lib/view";
 import { enabledOnThisDevice, listenForeground } from "./lib/notifications";
 import ViewSelect from "./components/ViewSelect";
@@ -14,9 +15,9 @@ const VIEW_KEY = "soilmate.view";
 
 function readSavedView() {
   try {
-    return localStorage.getItem(VIEW_KEY) || "pot:pot1";
+    return localStorage.getItem(VIEW_KEY) || "";
   } catch {
-    return "pot:pot1";
+    return "";
   }
 }
 
@@ -29,7 +30,9 @@ const TABS = [
 
 export default function App() {
   const user = useAuth(); // undefined = checking, null = signed out
-  const { plants, loading, error } = usePlants(user ? user.uid : null);
+  const uid = user ? user.uid : null;
+  const { plants, loading: plantsLoading, error: plantsError } = usePlants(uid);
+  const { pots: myPots, loading: potsLoading, error: potsError } = useMyPots(uid);
   const [tab, setTab] = useState("home");
   const [view, setViewState] = useState(readSavedView);
   const [notifRev, setNotifRev] = useState(0);
@@ -49,27 +52,55 @@ export default function App() {
     return listenForeground();
   }, [user, notifRev]);
 
-  const { potId, plant } = resolveView(view, plants);
+  const { potId, plant, viewKey } = resolveView(view, plants, myPots);
+  const loadingAccountData = !!uid && (plantsLoading || potsLoading);
 
   return (
     <div className="app">
       <header className="header">
         <h1>🌱 Soilmate</h1>
-        {(tab === "home" || tab === "chart") && <ViewSelect view={view} setView={setView} plants={plants} />}
+        {user && (tab === "home" || tab === "chart") && (
+          <ViewSelect view={viewKey} setView={setView} plants={plants} myPots={myPots} />
+        )}
       </header>
 
       <main>
-        {tab === "home" && <Home potId={potId} plant={plant} />}
-        {tab === "chart" && <Chart potId={potId} plant={plant} />}
+        {tab === "home" && (
+          <Home
+            user={user}
+            potId={potId}
+            plant={plant}
+            loadingAccountData={loadingAccountData}
+            goAccount={() => setTab("account")}
+            goPlants={() => setTab("plants")}
+          />
+        )}
+        {tab === "chart" && (
+          <Chart
+            user={user}
+            potId={potId}
+            plant={plant}
+            loadingAccountData={loadingAccountData}
+            goAccount={() => setTab("account")}
+            goPlants={() => setTab("plants")}
+          />
+        )}
         {tab === "plants" && (
           <Plants
             user={user}
             plants={plants}
-            loading={loading}
-            error={error}
+            loading={plantsLoading}
+            error={plantsError}
+            myPots={myPots}
+            potsLoading={potsLoading}
+            potsError={potsError}
             goAccount={() => setTab("account")}
             openPlant={(id) => {
               setView(`plant:${id}`);
+              setTab("home");
+            }}
+            openPot={(id) => {
+              setView(`pot:${id}`);
               setTab("home");
             }}
           />

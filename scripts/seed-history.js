@@ -17,17 +17,23 @@ const count = 288; // 24 hours
 for (const [potIndex, potId] of ["pot1", "pot2", "pot3"].entries()) {
   const rows = {};
   let moisture = 60 - potIndex * 8;
+  let weight = 850 + potIndex * 120;
   for (let i = 0; i < count; i++) {
     const t = nowSec - (count - 1 - i) * stepSec;
     const hour = ((t + 8 * 3600) % 86400) / 3600; // Malaysia hour of day
     moisture -= 0.25 + Math.random() * 0.1; // soil dries slowly
-    if (moisture < 22) moisture = 62; // "watered"
+    weight -= 0.6 + Math.random() * 0.3; // pot loses water weight slowly
+    if (moisture < 22) {
+      moisture = 62; // "watered"
+      weight += 120;
+    }
     const daylight = Math.max(0, Math.sin(((hour - 6) / 12) * Math.PI));
     rows[String(t)] = {
       moisture: Math.round(moisture * 10) / 10,
       temperature: Math.round((26 + 5 * daylight + Math.random()) * 10) / 10,
       humidity: Math.round((80 - 20 * daylight + Math.random() * 3) * 10) / 10,
       light: Math.round(50 + 6000 * daylight + Math.random() * 100),
+      weight: Math.round(weight * 10) / 10,
     };
   }
   const response = await fetch(`${databaseUrl}/history/${potId}.json`, {

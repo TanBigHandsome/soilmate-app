@@ -2,7 +2,10 @@
 .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
 .header h1 { font-size: 22px; color: #2e7d32; }
 .pot-select { padding: 6px 10px; border-radius: 8px; border: 1px solid #a5d6a7; background: white; font-size: 14px; max-width: 200px; }
-.plant-title { font-size: 18px; color: #1b5e20; margin-bottom: 10px; }
+.plant-title { font-size: 18px; color: #1b5e20; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pot-badge { font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 999px; }
+.pot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pot-id-text { font-size: 16px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #1b5e20; }
 .pet { text-align: center; background: white; border-radius: 20px; padding: 24px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
 .pet-emoji { font-size: 96px; line-height: 1.1; }
 .banner { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-weight: 600; }
@@ -11,6 +14,10 @@
 .banner.wet { background: #bbdefb; color: #0d47a1; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 2px solid transparent; }
+.card-wide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-meta { display: flex; align-items: center; gap: 10px; }
+.card-wide .card-label { margin-top: 0; }
+.card-sub { color: #888; font-size: 12px; margin-top: 2px; }
 .card-warn { border-color: #ffb74d; }
 .card-icon { font-size: 28px; }
 .card-label { color: #666; font-size: 13px; margin-top: 4px; }
