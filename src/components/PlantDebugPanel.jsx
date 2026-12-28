@@ -10,10 +10,13 @@ export default function PlantDebugPanel({
   loadedCount,
   totalVideos,
   liveMoisture,
+  isSimulatingSensor,
   dryThreshold,
   onDryThresholdChange,
   boredDelaySec,
   onBoredDelayChange,
+  onInjectSimMoisture,
+  onClearSimSensor,
   onClose,
 }) {
   const activeBugLabel =
@@ -22,7 +25,7 @@ export default function PlantDebugPanel({
   const stateSubLabel =
     machine.state === PLANT_STATES.IDLE
       ? machine.boredPhase === "post_bug_idle"
-        ? "post-bug idle (6.0s)"
+        ? "post-bug idle"
         : "waiting"
       : machine.state === PLANT_STATES.GETTING_WATERED
         ? `loop ${Math.min(machine.wateringLoopsCompleted + 1, machine.wateringTargetLoops)}/${machine.wateringTargetLoops}`
@@ -30,7 +33,9 @@ export default function PlantDebugPanel({
           ? `watching ${machine.playingBug || machine.activeBug}`
           : machine.state === PLANT_STATES.NEEDS_WATER
             ? "critical loop"
-            : "4.0s reaction";
+            : `${formatSecondsMs(machine.videoMeta.durationMs)} reaction`;
+
+  const currentMoistureBase = typeof liveMoisture === "number" ? liveMoisture : 15;
 
   return (
     <aside className="plant-debug-panel" aria-label="Plant State Debug and Demo Panel">
@@ -59,12 +64,12 @@ export default function PlantDebugPanel({
         </div>
 
         <div className="plant-debug-stat">
-          <span className="plant-debug-label">Playing Video</span>
+          <span className="plant-debug-label">Active Media</span>
           <strong className="plant-debug-value" data-testid="debug-video">
             {machine.videoMeta.file}
           </strong>
           <span className="plant-debug-sub">
-            Preloaded {loadedCount}/{totalVideos}
+            {machine.videoMeta.isCustom ? `Custom ${machine.videoMeta.mediaType.toUpperCase()}` : "Default MP4"} · Preloaded {loadedCount}/{totalVideos}
           </span>
         </div>
 
@@ -99,16 +104,21 @@ export default function PlantDebugPanel({
         </div>
 
         <div className="plant-debug-stat">
-          <span className="plant-debug-label">Soil Moisture</span>
-          <strong className="plant-debug-value">
+          <span className="plant-debug-label">Digital Pot Moisture</span>
+          <strong className="plant-debug-value" data-testid="debug-moisture">
             {typeof liveMoisture === "number" ? `${liveMoisture}%` : "No sensor"}
           </strong>
           <span className="plant-debug-sub">
-            {machine.demoMode ? `Demo override (${machine.demoMode})` : `Dry < ${dryThreshold}%`}
+            {isSimulatingSensor
+              ? `Simulated · Dry ≤ ${dryThreshold}%`
+              : machine.demoMode
+                ? `Demo override (${machine.demoMode})`
+                : `Live · Dry ≤ ${dryThreshold}%`}
           </span>
         </div>
       </div>
 
+      <div className="plant-debug-section-label">State Triggers</div>
       <div className="plant-debug-actions">
         <button
           type="button"
@@ -159,11 +169,43 @@ export default function PlantDebugPanel({
         >
           Simulate Reopen
         </button>
-        {machine.demoMode !== null && (
+      </div>
+
+      <div className="plant-debug-section-label">Digital Pot Sensor Binding Test</div>
+      <div className="plant-debug-actions">
+        <button
+          type="button"
+          className="plant-debug-btn warn"
+          onClick={() => onInjectSimMoisture(0)}
+        >
+          Sensor 0% (Dry)
+        </button>
+        <button
+          type="button"
+          className="plant-debug-btn warn"
+          onClick={() => onInjectSimMoisture(dryThreshold)}
+        >
+          Sensor {dryThreshold}% (Dry)
+        </button>
+        <button
+          type="button"
+          className="plant-debug-btn"
+          onClick={() => onInjectSimMoisture(55)}
+        >
+          Sensor 55% (Healthy)
+        </button>
+        <button
+          type="button"
+          className="plant-debug-btn accent"
+          onClick={() => onInjectSimMoisture(Math.min(100, currentMoistureBase + 15))}
+        >
+          Water Spike +15%
+        </button>
+        {(machine.demoMode !== null || isSimulatingSensor) && (
           <button
             type="button"
             className="plant-debug-btn live"
-            onClick={() => machine.clearDemoOverride()}
+            onClick={onClearSimSensor}
           >
             Return to Live Sensor
           </button>
@@ -172,7 +214,7 @@ export default function PlantDebugPanel({
 
       <div className="plant-debug-config">
         <label className="plant-debug-field">
-          <span>Dry threshold (%)</span>
+          <span>Dry threshold (≤ %)</span>
           <input
             type="number"
             min="0"

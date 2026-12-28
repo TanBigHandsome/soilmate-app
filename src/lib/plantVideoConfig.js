@@ -1,4 +1,5 @@
-// Configuration and localStorage helpers for Soilmate's interactive MP4 plant face.
+// Configuration, sensor reading parser, and localStorage helpers
+// for Soilmate's interactive MP4/GIF plant face.
 
 export const PLANT_STATES = {
   GETTING_WATERED: "GETTING_WATERED",
@@ -23,7 +24,7 @@ export const BUG_TYPES = {
 
 export const ACTIVE_BUG_STORAGE_KEY = "soilmate_active_bug";
 
-export const DEFAULT_DRY_THRESHOLD = 20;
+export const DEFAULT_DRY_THRESHOLD = 20; // <= 20% (including 0%) triggers NEEDS_WATER
 export const DEFAULT_BORED_INACTIVITY_MS = 12000; // 2 idle loops (2 x 6.0s)
 export const BUG_SWITCH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 export const DEFAULT_WATERING_DELTA_PCT = 5; // +5% sudden moisture rise
@@ -37,54 +38,124 @@ export const PLANT_VIDEOS = {
     key: "idle",
     file: "idle.mp4",
     src: "/videos/idle.mp4",
+    mediaType: "mp4",
     durationMs: 6000,
     label: "Idle",
+    editorTitle: "Idle",
+    editorDescription: "Healthy resting face (looks around & smiles)",
   },
   flying_bug: {
     key: "flying_bug",
     file: "flying_bug.mp4",
     src: "/videos/flying_bug.mp4",
+    mediaType: "mp4",
     durationMs: 9000,
     label: "Flying Bug",
+    editorTitle: "Bored — Fly",
+    editorDescription: "Untouched bored animation A (watching fly/bee)",
   },
   ladybug: {
     key: "ladybug",
     file: "ladybug.mp4",
     src: "/videos/ladybug.mp4",
+    mediaType: "mp4",
     durationMs: 7800,
     label: "Ladybug",
-  },
-  getting_watered: {
-    key: "getting_watered",
-    file: "getting_watered.mp4",
-    src: "/videos/getting_watered.mp4",
-    durationMs: 4000,
-    label: "Getting Watered",
+    editorTitle: "Bored — Ladybug",
+    editorDescription: "Untouched bored animation B (watching ladybug)",
   },
   happy: {
     key: "happy",
     file: "happy.mp4",
     src: "/videos/happy.mp4",
+    mediaType: "mp4",
     durationMs: 4000,
     label: "Touch Happy",
+    editorTitle: "Touch Happy",
+    editorDescription: "Plays when you tap or pet the plant screen",
+  },
+  getting_watered: {
+    key: "getting_watered",
+    file: "getting_watered.mp4",
+    src: "/videos/getting_watered.mp4",
+    mediaType: "mp4",
+    durationMs: 4000,
+    label: "Getting Watered",
+    editorTitle: "Getting Watered",
+    editorDescription: "Plays when live watering or moisture jump (+5%) is detected",
   },
   needs_water: {
     key: "needs_water",
     file: "needs_water.mp4",
     src: "/videos/needs_water.mp4",
+    mediaType: "mp4",
     durationMs: 4500,
     label: "Needs Water",
+    editorTitle: "Needs Water / Thirsty",
+    editorDescription: "Loops while soil moisture is critically dry (≤ threshold)",
   },
 };
 
+// Display order in the Customize Face modal and stacked player
 export const VIDEO_KEYS = [
   "idle",
   "flying_bug",
   "ladybug",
-  "getting_watered",
   "happy",
+  "getting_watered",
   "needs_water",
 ];
+
+/**
+ * Parse a live Firebase `pots/<potId>` reading from the Soilmate ESP32 uploader.
+ * Preserves 0% moisture accurately and supports numeric strings if present.
+ */
+export function extractPotSensorReading(data) {
+  if (!data || typeof data !== "object") {
+    return {
+      hasReading: false,
+      moisture: null,
+      wateringEvent: false,
+      lastUpdated: null,
+    };
+  }
+
+  const rawMoisture =
+    data.moisture !== undefined
+      ? data.moisture
+      : data.soilMoisture !== undefined
+        ? data.soilMoisture
+        : data.soil_moisture;
+
+  let moisture = null;
+  if (typeof rawMoisture === "number" && Number.isFinite(rawMoisture)) {
+    moisture = rawMoisture;
+  } else if (typeof rawMoisture === "string" && rawMoisture.trim() !== "") {
+    const parsed = Number(rawMoisture);
+    if (Number.isFinite(parsed)) {
+      moisture = parsed;
+    }
+  }
+
+  const rawUpdated = data.lastUpdated;
+  const lastUpdated =
+    typeof rawUpdated === "number" && Number.isFinite(rawUpdated) && rawUpdated > 0
+      ? rawUpdated
+      : null;
+
+  const wateringEvent = Boolean(
+    data.watering === true ||
+      data.isWatering === true ||
+      data.wateringActive === true
+  );
+
+  return {
+    hasReading: moisture !== null || wateringEvent,
+    moisture,
+    wateringEvent,
+    lastUpdated,
+  };
+}
 
 export function isValidBugType(value) {
   return value === BUG_TYPES.FLY || value === BUG_TYPES.LADYBUG;

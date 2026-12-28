@@ -24,7 +24,8 @@ function isValidNumber(v) {
 function createInitialMachine({ moisture, dryThreshold, wateringLoops, bugSwitchIntervalMs }) {
   const now = Date.now();
   const initialBug = initSessionBug();
-  const startsDry = isValidNumber(moisture) && moisture < dryThreshold;
+  // Dry condition: moisture <= dryThreshold (e.g. <= 20% or 0%)
+  const startsDry = isValidNumber(moisture) && moisture <= dryThreshold;
   return {
     state: startsDry ? PLANT_STATES.NEEDS_WATER : PLANT_STATES.IDLE,
     videoKey: startsDry ? "needs_water" : "idle",
@@ -44,18 +45,20 @@ function createInitialMachine({ moisture, dryThreshold, wateringLoops, bugSwitch
 }
 
 /**
- * Priority-based state machine for Soilmate's 60fps MP4 plant face.
+ * Priority-based state machine for Soilmate's 60fps MP4 / custom GIF plant face.
  *
  * Priority order (higher immediately interrupts lower):
- *   1. GETTING_WATERED (getting_watered.mp4, 4.0s x 1-2 loops)
- *   2. NEEDS_WATER     (needs_water.mp4, 4.5s continuous loop)
- *   3. TOUCH_HAPPY     (happy.mp4, 4.0s x 1 cycle)
+ *   1. GETTING_WATERED (getting_watered.mp4 or custom media, 4.0s x 1-2 loops)
+ *   2. NEEDS_WATER     (needs_water.mp4 or custom media, 4.5s continuous loop while moisture <= dryThreshold)
+ *   3. TOUCH_HAPPY     (happy.mp4 or custom media, 4.0s x 1 cycle when healthy & touched)
  *   4. IDLE <-> BORED_BUG loop (idle.mp4 6.0s <-> flying_bug.mp4 9.0s / ladybug.mp4 7.8s)
  */
 export function usePlantStateMachine({
   potId = "pot1",
   moisture = null,
   wateringEvent = false,
+  lastUpdated = null,
+  mediaMap = null,
   dryThreshold = DEFAULT_DRY_THRESHOLD,
   boredInactivityMs = DEFAULT_BORED_INACTIVITY_MS,
   bugSwitchIntervalMs = BUG_SWITCH_INTERVAL_MS,
@@ -80,6 +83,7 @@ export function usePlantStateMachine({
     wateringWindowMs,
     wateringLoops,
     moisture,
+    mediaMap,
   });
 
   const machineRef = useRef(null);
@@ -93,6 +97,7 @@ export function usePlantStateMachine({
       wateringWindowMs,
       wateringLoops,
       moisture,
+      mediaMap,
     };
   });
 
@@ -118,7 +123,7 @@ export function usePlantStateMachine({
     if (m.demoMode === "needs_water") return true;
     if (m.demoMode === "healthy") return false;
     const { moisture: liveMoisture, dryThreshold: threshold } = optionsRef.current;
-    return isValidNumber(liveMoisture) && liveMoisture < threshold;
+    return isValidNumber(liveMoisture) && liveMoisture <= threshold;
   }, []);
 
   const enterIdleWaiting = useCallback(
@@ -239,7 +244,7 @@ export function usePlantStateMachine({
       // Always reset inactivity timer on user interaction
       m.lastInteractionTime = now;
 
-      // Debounce rapid repeated taps while already playing happy.mp4 without flickering
+      // Debounce rapid repeated taps while already playing happy animation without flickering
       if (m.state === PLANT_STATES.TOUCH_HAPPY) {
         syncView(now);
         return;
@@ -381,7 +386,7 @@ export function usePlantStateMachine({
       }
 
       if (m.state === PLANT_STATES.BORED_BUG) {
-        // After bug leaves, immediately play idle.mp4 (6.0s) for 1 full playback
+        // After bug leaves, immediately play idle (6.0s or custom GIF duration) for 1 full cycle
         enterPostBugIdle(now);
         return;
       }
@@ -402,30 +407,47 @@ export function usePlantStateMachine({
     [enterBoredBug, enterIdleWaiting, enterPostBugIdle, isCurrentlyDry, syncView]
   );
 
-  // Safety fallback timer in case native <video> ended event is throttled/missed
   const activeState = snapshot.state;
   const activeVideoKey = snapshot.videoKey;
   const activeBoredPhase = snapshot.boredPhase;
   const activePlayToken = snapshot.playToken;
 
+  const resolvedMedia =
+    (mediaMap && mediaMap[activeVideoKey]) || PLANT_VIDEOS[activeVideoKey];
+  const activeMediaType = resolvedMedia ? resolvedMedia.mediaType : "mp4";
+  const activeDurationMs = resolvedMedia ? resolvedMedia.durationMs : 4000;
+
+  // Cycle completion timer:
+  // - For custom GIF slots (no native <video> ended event): fires at exact GIF/default cycle duration.
+  // - For MP4 slots: safety fallback timer (+500ms buffer) in case native ended event is throttled.
   useEffect(() => {
-    const needsEndFallback =
+    const needsEndTimer =
       activeState === PLANT_STATES.GETTING_WATERED ||
       activeState === PLANT_STATES.TOUCH_HAPPY ||
       activeState === PLANT_STATES.BORED_BUG ||
       (activeState === PLANT_STATES.IDLE && activeBoredPhase === "post_bug_idle");
 
-    if (!needsEndFallback) return undefined;
+    if (!needsEndTimer) return undefined;
 
-    const meta = PLANT_VIDEOS[activeVideoKey];
-    if (!meta) return undefined;
+    const delayMs =
+      activeMediaType === "gif"
+        ? activeDurationMs
+        : activeDurationMs + ENDED_FALLBACK_BUFFER_MS;
 
     const timerId = window.setTimeout(() => {
       handleVideoEnded(activeVideoKey, activePlayToken);
-    }, meta.durationMs + ENDED_FALLBACK_BUFFER_MS);
+    }, delayMs);
 
     return () => window.clearTimeout(timerId);
-  }, [activeState, activeVideoKey, activeBoredPhase, activePlayToken, handleVideoEnded]);
+  }, [
+    activeState,
+    activeVideoKey,
+    activeBoredPhase,
+    activePlayToken,
+    activeMediaType,
+    activeDurationMs,
+    handleVideoEnded,
+  ]);
 
   // 250ms ticker: updates countdowns, checks boredom inactivity threshold, and checks 5-min bug switch
   useEffect(() => {
@@ -454,7 +476,7 @@ export function usePlantStateMachine({
     return () => window.clearInterval(intervalId);
   }, [enterBoredBug, performBugSwitch, syncView]);
 
-  // Live sensor / Firebase binding (watering spike + dry threshold)
+  // Strict Digital Pot sensor / Firebase binding (watering spike + dry threshold <= DRY_THRESHOLD)
   useEffect(() => {
     const now = Date.now();
     if (lastPotIdRef.current !== potId) {
@@ -502,10 +524,10 @@ export function usePlantStateMachine({
     recent.push({ ts: now, moisture });
     moistureSamplesRef.current = recent.slice(-20);
 
-    // 3. Dry threshold handling (only when user is not in a manual demo override)
+    // 3. Dry threshold handling (moisture <= dryThreshold, including 0% and 20%)
     if (m.demoMode !== null) return;
 
-    if (moisture < dryThreshold) {
+    if (moisture <= dryThreshold) {
       triggerNeedsWater({ isDemo: false, now });
     } else if (m.state === PLANT_STATES.NEEDS_WATER) {
       enterIdleWaiting({ resetInteraction: true, forceRestart: true, now });
@@ -514,6 +536,7 @@ export function usePlantStateMachine({
     potId,
     moisture,
     wateringEvent,
+    lastUpdated,
     dryThreshold,
     wateringDeltaPct,
     wateringWindowMs,
@@ -538,7 +561,7 @@ export function usePlantStateMachine({
   return {
     state: snapshot.state,
     videoKey: snapshot.videoKey,
-    videoMeta: PLANT_VIDEOS[snapshot.videoKey],
+    videoMeta: resolvedMedia,
     boredPhase: snapshot.boredPhase,
     activeBug: snapshot.activeBug,
     playingBug: snapshot.playingBug,

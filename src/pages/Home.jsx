@@ -8,6 +8,7 @@ import {
   getMood,
 } from "../lib/careRules";
 import { formatAge, formatDateTime } from "../lib/format";
+import { extractPotSensorReading } from "../lib/plantVideoConfig";
 import PlantEmojiDisplay from "../components/PlantEmojiDisplay";
 
 function SensorCard({ icon, label, value, unit, warn }) {
@@ -28,6 +29,7 @@ export default function Home({ potId, plant }) {
   const now = useNow(5000);
 
   const hasData = data !== undefined && data !== null;
+  const sensorReading = hasData ? extractPotSensorReading(data) : null;
   const care = plant ? plant.care : DEFAULT_CARE;
   const mood = hasData ? getMood(data.moisture, care) : null;
   const issues = hasData && plant ? evaluateReading(plant, data) : [];
@@ -44,8 +46,7 @@ export default function Home({ potId, plant }) {
 
       <PlantEmojiDisplay
         potId={potId}
-        moisture={hasData ? data.moisture : null}
-        wateringEvent={hasData ? Boolean(data.watering || data.isWatering) : false}
+        sensorReading={sensorReading}
         mood={mood}
       />
 

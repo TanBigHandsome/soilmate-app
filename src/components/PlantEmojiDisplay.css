@@ -6,6 +6,94 @@
   margin-bottom: 16px;
 }
 
+.plant-card-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.plant-sensor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f6f2;
+  color: #4f6654;
+}
+
+.plant-sensor-pill.live {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.plant-sensor-pill.warn {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.plant-sensor-pill.sim {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+
+.plant-sensor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #9aa89e;
+}
+
+.plant-sensor-pill.live .plant-sensor-dot {
+  background: #2e7d32;
+}
+
+.plant-sensor-pill.warn .plant-sensor-dot {
+  background: #ef6c00;
+}
+
+.plant-sensor-pill.sim .plant-sensor-dot {
+  background: #1976d2;
+}
+
+.plant-customize-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #c8e6c9;
+  background: #f8fcf8;
+  color: #1b5e20;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.plant-customize-btn:hover {
+  background: #e8f5e9;
+  border-color: #66bb6a;
+}
+
+.plant-customize-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #2e7d32;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .plant-oled-stage {
   position: relative;
   width: 100%;
@@ -164,6 +252,15 @@
 .plant-debug-sub {
   font-size: 11px;
   color: #95b59b;
+}
+
+.plant-debug-section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #82a389;
+  margin: 8px 0 6px;
+  font-weight: 700;
 }
 
 .plant-debug-actions {
