@@ -33,11 +33,13 @@ export const DEFAULT_WATERING_LOOPS = 2; // 2 full loops = 8.0s (1-2 loops per s
 export const TOUCH_DEBOUNCE_MS = 350;
 export const ENDED_FALLBACK_BUFFER_MS = 500;
 
+const BASE_URL = import.meta.env.BASE_URL || "/";
+
 export const PLANT_VIDEOS = {
   idle: {
     key: "idle",
     file: "idle.mp4",
-    src: "/videos/idle.mp4",
+    src: `${BASE_URL}videos/idle.mp4`,
     mediaType: "mp4",
     durationMs: 6000,
     label: "Idle",
@@ -47,7 +49,7 @@ export const PLANT_VIDEOS = {
   flying_bug: {
     key: "flying_bug",
     file: "flying_bug.mp4",
-    src: "/videos/flying_bug.mp4",
+    src: `${BASE_URL}videos/flying_bug.mp4`,
     mediaType: "mp4",
     durationMs: 9000,
     label: "Flying Bug",
@@ -57,7 +59,7 @@ export const PLANT_VIDEOS = {
   ladybug: {
     key: "ladybug",
     file: "ladybug.mp4",
-    src: "/videos/ladybug.mp4",
+    src: `${BASE_URL}videos/ladybug.mp4`,
     mediaType: "mp4",
     durationMs: 7800,
     label: "Ladybug",
@@ -67,7 +69,7 @@ export const PLANT_VIDEOS = {
   happy: {
     key: "happy",
     file: "happy.mp4",
-    src: "/videos/happy.mp4",
+    src: `${BASE_URL}videos/happy.mp4`,
     mediaType: "mp4",
     durationMs: 4000,
     label: "Touch Happy",
@@ -77,7 +79,7 @@ export const PLANT_VIDEOS = {
   getting_watered: {
     key: "getting_watered",
     file: "getting_watered.mp4",
-    src: "/videos/getting_watered.mp4",
+    src: `${BASE_URL}videos/getting_watered.mp4`,
     mediaType: "mp4",
     durationMs: 4000,
     label: "Getting Watered",
@@ -87,7 +89,7 @@ export const PLANT_VIDEOS = {
   needs_water: {
     key: "needs_water",
     file: "needs_water.mp4",
-    src: "/videos/needs_water.mp4",
+    src: `${BASE_URL}videos/needs_water.mp4`,
     mediaType: "mp4",
     durationMs: 4500,
     label: "Needs Water",

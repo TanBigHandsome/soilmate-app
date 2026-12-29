@@ -59,7 +59,7 @@ export default function InstallAppBanner() {
 
         <div className="install-modal-icon-wrap">
           <img
-            src="/icon-512.png?v=2"
+            src={`${import.meta.env.BASE_URL}icon-512.png?v=2`}
             alt="Soilmate App Icon"
             className="install-modal-icon"
           />

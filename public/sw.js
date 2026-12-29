@@ -1,14 +1,15 @@
 /* Soilmate PWA Service Worker
-   Enables Add-to-Home-Screen / standalone Web App installation and offline shell fallback. */
+   Enables Add-to-Home-Screen / standalone Web App installation across both root (/)
+   and subpath (/soilmate-app/) deployments. */
 
-const CACHE_NAME = "soilmate-pwa-v3";
+const CACHE_NAME = "soilmate-pwa-v4";
 const SHELL_ASSETS = [
-  "/",
-  "/manifest.webmanifest?v=2",
-  "/favicon.png?v=2",
-  "/icon-192.png?v=2",
-  "/icon-512.png?v=2",
-  "/apple-touch-icon.png?v=2",
+  "./",
+  "./manifest.webmanifest?v=2",
+  "./favicon.png?v=2",
+  "./icon-192.png?v=2",
+  "./icon-512.png?v=2",
+  "./apple-touch-icon.png?v=2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -44,7 +45,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Never intercept MP4 byte-range streaming requests
-  if (request.headers.has("range") || url.pathname.startsWith("/videos/")) {
+  if (request.headers.has("range") || url.pathname.includes("/videos/")) {
     return;
   }
 
@@ -55,11 +56,11 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put("./", copy)).catch(() => {});
           }
           return response;
         })
-        .catch(() => caches.match("/") || caches.match("/index.html"))
+        .catch(() => caches.match("./") || caches.match("./index.html"))
     );
     return;
   }

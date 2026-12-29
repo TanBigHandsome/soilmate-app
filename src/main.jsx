@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
-// Register root PWA Service Worker so Android/Desktop browsers enable 1-tap "Install App"
+// Register PWA Service Worker scoped to the active deployment base (/ or /soilmate-app/)
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+    const base = import.meta.env.BASE_URL || '/'
+    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
       /* ignore service worker registration errors in unsupported/private modes */
     })
   })

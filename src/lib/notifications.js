@@ -57,7 +57,8 @@ async function registerMessagingWorker() {
     messagingSenderId: o.messagingSenderId || "",
     appId: o.appId || "",
   });
-  const registration = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${params.toString()}`);
+  const base = import.meta.env.BASE_URL || "/";
+  const registration = await navigator.serviceWorker.register(`${base}firebase-messaging-sw.js?${params.toString()}`);
   await navigator.serviceWorker.ready;
   return registration;
 }
@@ -95,12 +96,13 @@ export async function disableNotifications(uid) {
 // Shows a notification straight from this device (no server). Used by the "Send test" button.
 export async function showLocalNotification(title, body) {
   const registration = await registerMessagingWorker();
+  const base = import.meta.env.BASE_URL || "/";
   await registration.showNotification(title, {
     body,
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: `${base}icon-192.png?v=2`,
+    badge: `${base}icon-192.png?v=2`,
     tag: "soilmate-test",
-    data: { url: "/" },
+    data: { url: base },
   });
 }
 
@@ -111,13 +113,14 @@ export function listenForeground() {
     unsubscribe = onMessage(getMessaging(getApp()), async (payload) => {
       const d = (payload && payload.data) || {};
       try {
+        const base = import.meta.env.BASE_URL || "/";
         const registration = await navigator.serviceWorker.ready;
         await registration.showNotification(d.title || "Soilmate", {
           body: d.body || "",
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
+          icon: `${base}icon-192.png?v=2`,
+          badge: `${base}icon-192.png?v=2`,
           tag: d.plantId || "soilmate",
-          data: { url: d.url || "/" },
+          data: { url: d.url || base },
         });
       } catch (error) {
         console.error("Could not show notification:", error);

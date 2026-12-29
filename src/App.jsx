@@ -60,7 +60,7 @@ export default function App() {
     <div className="app">
       <header className="header">
         <h1 className="brand-title">
-          <img src="/icon-192.png?v=2" alt="" className="brand-logo" />
+          <img src={`${import.meta.env.BASE_URL}icon-192.png?v=2`} alt="" className="brand-logo" />
           <span>Soilmate</span>
         </h1>
         {user && (tab === "home" || tab === "chart") && (
