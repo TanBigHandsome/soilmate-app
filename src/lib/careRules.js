@@ -1,7 +1,27 @@
 // Shared rules. Used by the web app AND by the notification checker (scripts/check-plants.js),
 // so the app and the alerts always agree. Keep this file free of React and browser code.
 
-export const POT_IDS = ["pot1", "pot2", "pot3"];
+// Pot IDs are auto-generated from each ESP32's MAC (e.g. "SM-A4F2C8").
+// Legacy IDs like "pot1" also pass this check if claimed.
+export function normalizePotId(raw) {
+  const trimmed = typeof raw === "string" ? raw.trim() : "";
+  if (/^sm-[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toUpperCase();
+  return trimmed;
+}
+
+export function isValidPotId(potId) {
+  return typeof potId === "string" && /^[A-Za-z0-9_-]{3,32}$/.test(potId);
+}
+
+export function isValidPin(pin) {
+  return typeof pin === "string" && /^\d{6}$/.test(pin.trim());
+}
+
+export function formatPotLabel(potId) {
+  if (!potId) return "";
+  if (/^pot\d+$/i.test(potId)) return potId.replace(/^pot/i, "Pot ");
+  return potId;
+}
 
 export const METRIC_KEYS = ["moisture", "temperature", "humidity", "light"];
 
@@ -12,8 +32,12 @@ export const METRICS = {
   light: { label: "Light", unit: "lux", icon: "☀️", lowest: 0, highest: 200000 },
 };
 
-// Show the "sensor offline" warning in the app after 2 minutes without data
-export const OFFLINE_UI_SEC = 120;
+// Optional extra sensor (HX711 load cell) shown in Home & Chart without requiring care ranges
+export const WEIGHT_METRIC = { label: "Weight", unit: "g", icon: "⚖️" };
+
+// Show the "sensor offline" warning in the app after 12 minutes without data
+// (accommodates 5-minute battery light-sleep uploads with a safe margin)
+export const OFFLINE_UI_SEC = 12 * 60;
 // Send an "offline" notification after 30 minutes without data
 export const OFFLINE_ALERT_SEC = 30 * 60;
 
@@ -83,7 +107,7 @@ export function tokenKey(token) {
   return String(token).replace(/[.$#[\]/]/g, "_");
 }
 
-export function newPlant(potId = "pot1", nowMs = Date.now()) {
+export function newPlant(potId = "", nowMs = Date.now()) {
   const preset = PRESETS.succulent;
   return {
     name: "",
@@ -117,7 +141,7 @@ export function validatePlant(plant) {
   if (!name) errors.name = "Please enter a name.";
   else if (name.length > 40) errors.name = "Name is too long (max 40 letters).";
 
-  if (!POT_IDS.includes(plant.potId)) errors.potId = "Please choose a pot.";
+  if (!isValidPotId(plant.potId)) errors.potId = "Please choose one of your paired pots.";
 
   for (const key of METRIC_KEYS) {
     const m = METRICS[key];

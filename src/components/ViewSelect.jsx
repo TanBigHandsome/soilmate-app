@@ -1,7 +1,9 @@
-import { POT_IDS } from "../lib/careRules";
+import { formatPotLabel } from "../lib/careRules";
 
-// Dropdown to choose which plant (or raw pot) to look at
-export default function ViewSelect({ view, setView, plants }) {
+// Dropdown to choose which of the signed-in user's plants or paired pots to view
+export default function ViewSelect({ view, setView, plants, myPots }) {
+  if (plants.length === 0 && myPots.length === 0) return null;
+
   return (
     <select
       className="pot-select"
@@ -13,18 +15,20 @@ export default function ViewSelect({ view, setView, plants }) {
         <optgroup label="My plants">
           {plants.map((p) => (
             <option key={p.id} value={`plant:${p.id}`}>
-              {p.name || "Unnamed plant"} ({p.potId.replace("pot", "Pot ")})
+              {p.name || "Unnamed plant"} ({formatPotLabel(p.potId)})
             </option>
           ))}
         </optgroup>
       )}
-      <optgroup label="Pots (default settings)">
-        {POT_IDS.map((id) => (
-          <option key={id} value={`pot:${id}`}>
-            {id.replace("pot", "Pot ")}
-          </option>
-        ))}
-      </optgroup>
+      {myPots.length > 0 && (
+        <optgroup label="My paired pots">
+          {myPots.map((p) => (
+            <option key={p.potId} value={`pot:${p.potId}`}>
+              {formatPotLabel(p.potId)}
+            </option>
+          ))}
+        </optgroup>
+      )}
     </select>
   );
 }

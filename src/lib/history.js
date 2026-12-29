@@ -19,6 +19,7 @@ export function parseHistory(value) {
       temperature: typeof row.temperature === "number" ? row.temperature : null,
       humidity: typeof row.humidity === "number" ? row.humidity : null,
       light: typeof row.light === "number" ? row.light : null,
+      weight: typeof row.weight === "number" ? row.weight : null,
     });
   }
   points.sort((a, b) => a.t - b.t);

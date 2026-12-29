@@ -3,9 +3,9 @@ import {
   METRIC_KEYS,
   METRICS,
   NOTIFY_KEYS,
-  POT_IDS,
   PRESETS,
   cloneJson,
+  formatPotLabel,
   newPlant,
   todayMY,
   validatePlant,
@@ -36,7 +36,7 @@ function toForm(plant) {
     createdAt: plant.createdAt,
     name: plant.name || "",
     type: plant.type || "custom",
-    potId: plant.potId || "pot1",
+    potId: plant.potId || "",
     care,
     fertilizer: {
       enabled: !!f.enabled,
@@ -77,11 +77,17 @@ function fromForm(form) {
   return plant;
 }
 
-export default function PlantForm({ initial, onSave, onCancel }) {
-  const [form, setForm] = useState(() => toForm(initial || newPlant()));
+export default function PlantForm({ initial, myPots = [], onSave, onCancel }) {
+  const defaultPotId = myPots.length > 0 ? myPots[0].potId : "";
+  const [form, setForm] = useState(() => toForm(initial || newPlant(defaultPotId)));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+
+  const potChoices = myPots.map((p) => p.potId);
+  if (form.potId && !potChoices.includes(form.potId)) {
+    potChoices.unshift(form.potId);
+  }
 
   const update = (changes) => setForm((f) => ({ ...f, ...changes }));
 
@@ -144,11 +150,12 @@ export default function PlantForm({ initial, onSave, onCancel }) {
       </label>
 
       <label className="field">
-        <span>Which pot is it in?</span>
+        <span>Which paired pot is it in?</span>
         <select value={form.potId} onChange={(e) => update({ potId: e.target.value })}>
-          {POT_IDS.map((id) => (
+          {potChoices.length === 0 && <option value="">No paired pots yet</option>}
+          {potChoices.map((id) => (
             <option key={id} value={id}>
-              {id.replace("pot", "Pot ")}
+              {formatPotLabel(id)}
             </option>
           ))}
         </select>
