@@ -1,11 +1,11 @@
 /* Soilmate PWA Service Worker
    Enables Add-to-Home-Screen / standalone Web App installation and offline shell fallback. */
 
-const CACHE_NAME = "soilmate-pwa-v1";
+const CACHE_NAME = "soilmate-pwa-v2";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
-  "/favicon.svg",
+  "/favicon.png",
   "/icon-192.png",
   "/icon-512.png",
   "/apple-touch-icon.png",
