@@ -1,6 +1,8 @@
 .app { max-width: 480px; margin: 0 auto; padding: 16px 16px 92px; min-height: 100vh; }
 .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
 .header h1 { font-size: 22px; color: #2e7d32; }
+.brand-title { display: inline-flex; align-items: center; gap: 8px; }
+.brand-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,0.12); flex-shrink: 0; }
 .pot-select { padding: 6px 10px; border-radius: 8px; border: 1px solid #a5d6a7; background: white; font-size: 14px; max-width: 200px; }
 .plant-title { font-size: 18px; color: #1b5e20; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pot-badge { font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 999px; }
@@ -13,6 +15,10 @@
 .banner.thirsty { background: #ffe0b2; color: #e65100; }
 .banner.wet { background: #bbdefb; color: #0d47a1; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid.grid-sensors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid.grid-sensors .card:not(.card-wide) { padding: 12px 10px; text-align: center; }
+.grid.grid-sensors .card:not(.card-wide) .card-label { font-size: 12px; }
+.grid.grid-sensors .card:not(.card-wide) .card-value { font-size: 22px; }
 .card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 2px solid transparent; }
 .card-wide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .card-meta { display: flex; align-items: center; gap: 10px; }

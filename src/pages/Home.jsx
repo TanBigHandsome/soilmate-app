@@ -143,11 +143,10 @@ export default function Home({ user, potId, plant, loadingAccountData, goAccount
             </section>
           )}
 
-          <section className="grid">
+          <section className="grid grid-sensors">
             <SensorCard icon="💧" label="Soil Moisture" value={data.moisture} unit="%" warn={flagged.has("moisture")} />
             <SensorCard icon="🌡️" label="Temperature" value={data.temperature} unit="°C" warn={flagged.has("temperature")} />
             <SensorCard icon="☁️" label="Humidity" value={data.humidity} unit="%" warn={flagged.has("humidity")} />
-            <SensorCard icon="☀️" label="Light" value={data.light} unit="lux" warn={flagged.has("light")} />
             {typeof data.weight === "number" && Number.isFinite(data.weight) && <WeightCard grams={data.weight} />}
           </section>
 

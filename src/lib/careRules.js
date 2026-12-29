@@ -23,7 +23,7 @@ export function formatPotLabel(potId) {
   return potId;
 }
 
-export const METRIC_KEYS = ["moisture", "temperature", "humidity", "light"];
+export const METRIC_KEYS = ["moisture", "temperature", "humidity"];
 
 export const METRICS = {
   moisture: { label: "Soil moisture", unit: "%", icon: "💧", lowest: 0, highest: 100 },
@@ -91,7 +91,7 @@ export const PRESETS = {
   },
 };
 
-export const NOTIFY_KEYS = ["moisture", "temperature", "humidity", "light", "fertilizer", "offline"];
+export const NOTIFY_KEYS = ["moisture", "temperature", "humidity", "fertilizer", "offline"];
 
 export function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));

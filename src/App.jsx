@@ -59,7 +59,10 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>🌱 Soilmate</h1>
+        <h1 className="brand-title">
+          <img src="/icon-192.png?v=2" alt="" className="brand-logo" />
+          <span>Soilmate</span>
+        </h1>
         {user && (tab === "home" || tab === "chart") && (
           <ViewSelect view={viewKey} setView={setView} plants={plants} myPots={myPots} />
         )}
