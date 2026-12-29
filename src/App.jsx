@@ -6,6 +6,7 @@ import { useMyPots } from "./hooks/useMyPots";
 import { resolveView } from "./lib/view";
 import { enabledOnThisDevice, listenForeground } from "./lib/notifications";
 import ViewSelect from "./components/ViewSelect";
+import InstallAppBanner from "./components/InstallAppBanner";
 import Home from "./pages/Home";
 import Chart from "./pages/Chart";
 import Plants from "./pages/Plants";
@@ -63,6 +64,8 @@ export default function App() {
           <ViewSelect view={viewKey} setView={setView} plants={plants} myPots={myPots} />
         )}
       </header>
+
+      <InstallAppBanner />
 
       <main>
         {tab === "home" && (
